@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Listeners\LogUserLogin;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -48,10 +49,32 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn () => view('auth.login'));
+        Fortify::loginView(fn () => view('auth.login', [
+            'rememberedLoginUser' => $this->rememberedLoginUser(),
+        ]));
         Fortify::registerView(fn () => view('auth.register'));
         Fortify::resetPasswordView(fn () => view('pages::auth.reset-password'));
         Fortify::requestPasswordResetLinkView(fn () => view('pages::auth.forgot-password'));
+    }
+
+    /**
+     * Get the user profile remembered by the browser for quick sign-in.
+     */
+    private function rememberedLoginUser(): ?User
+    {
+        $request = request();
+
+        if ($request->boolean('another_profile')) {
+            return null;
+        }
+
+        $userId = $request->cookie(LogUserLogin::LAST_LOGIN_USER_COOKIE);
+
+        if (! is_numeric($userId)) {
+            return null;
+        }
+
+        return User::query()->find((int) $userId);
     }
 
     /**

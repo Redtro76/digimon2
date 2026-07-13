@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\LogActivities;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -80,6 +82,18 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function activities(): MorphMany
     {
         return $this->morphMany(Activity::class, 'causer');
+    }
+
+    /**
+     * Get the date this user last signed in.
+     */
+    public function lastSignedInAt(): ?CarbonInterface
+    {
+        return $this->activities()
+            ->where('event', LogActivities::Login->value)
+            ->latest('created_at')
+            ->first()
+            ?->created_at;
     }
 
     /**

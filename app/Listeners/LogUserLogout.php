@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Enums\LogActivities;
 use App\Models\User;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Cookie;
 
 class LogUserLogout
 {
@@ -13,6 +14,8 @@ class LogUserLogout
         if (! $event->user instanceof User) {
             return;
         }
+
+        Cookie::queue(LogUserLogin::LAST_LOGIN_USER_COOKIE, (string) $event->user->getKey(), 60 * 24 * 30);
 
         activity('authentication')
             ->causedBy($event->user)

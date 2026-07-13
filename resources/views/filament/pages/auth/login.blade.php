@@ -100,19 +100,49 @@
 
         <main class="flex min-h-screen items-center justify-center bg-zinc-50 px-6 py-10 dark:bg-zinc-950 sm:px-8">
             <div class="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-2xl shadow-zinc-950/10 dark:border-zinc-800 dark:bg-zinc-900">
-                <div class="mb-8 flex flex-col items-center text-center">
-                    <img src="{{ asset('storage/Logo/logos.png') }}" alt="{{ config('app.name', 'DIGIMON') }}" class="h-28 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]">
+                @if ($this->usingRememberedLoginProfile())
+                    @php($rememberedLoginUser = $this->rememberedLoginUser())
+                    @php($lastSignedInAt = $rememberedLoginUser->lastSignedInAt())
 
-                    <div class="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
-                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                        {{ __('Dealer service workspace') }}
+                    <div class="mb-8 flex flex-col items-center gap-5 text-center">
+                        <div class="flex size-36 items-center justify-center rounded-full border-4 border-white bg-amber-100 text-4xl font-bold text-amber-700 shadow-2xl shadow-amber-200/60 ring-1 ring-amber-200 dark:border-zinc-900 dark:bg-amber-400/10 dark:text-amber-200 dark:shadow-black/30 dark:ring-amber-400/20">
+                            {{ $rememberedLoginUser->initials() }}
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-sm font-bold uppercase tracking-wide text-amber-600 dark:text-amber-300">{{ __('Welcome back') }}</p>
+                            <h2 class="text-3xl font-semibold text-zinc-950 dark:text-white">{{ $rememberedLoginUser->name }}</h2>
+                            <p class="text-base text-zinc-600 dark:text-zinc-400">
+                                @if ($lastSignedInAt)
+                                    {{ __('Last signed in :time', ['time' => $lastSignedInAt->diffForHumans()]) }}
+                                @else
+                                    {{ __('Ready to continue your session') }}
+                                @endif
+                            </p>
+                        </div>
+
+                        <a
+                            href="{{ filament()->getLoginUrl(['another_profile' => 1]) }}"
+                            class="flex min-h-11 w-full items-center justify-center rounded-lg border border-zinc-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+                        >
+                            {{ __('Use another profile') }}
+                        </a>
                     </div>
+                @else
+                    <div class="mb-8 flex flex-col items-center text-center">
+                        <img src="{{ asset('storage/Logo/logos.png') }}" alt="{{ config('app.name', 'DIGIMON') }}" class="h-28 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]">
 
-                    <h2 class="mt-5 text-3xl font-semibold text-zinc-950 dark:text-white">{{ __('Welcome back') }}</h2>
-                    <p class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-                        {{ __('Sign in to manage forecast calls, assignments, and customer service outcomes.') }}
-                    </p>
-                </div>
+                        <div class="mt-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                            {{ __('Dealer service workspace') }}
+                        </div>
+
+                        <h2 class="mt-5 text-3xl font-semibold text-zinc-950 dark:text-white">{{ __('Welcome back') }}</h2>
+                        <p class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+                            {{ __('Sign in to manage forecast calls, assignments, and customer service outcomes.') }}
+                        </p>
+                    </div>
+                @endif
 
                 {{ $this->content }}
 
