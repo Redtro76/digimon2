@@ -1,0 +1,18 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/livewire/**/*';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer components {
+    .activity-feed-scrollbar {
+        scrollbar-color: var(--color-gray-400) transparent;
+        scrollbar-width: thin;
+    }
+
+    .dark .activity-feed-scrollbar {
+        scrollbar-color: var(--color-gray-600) transparent;
+    }
+}
